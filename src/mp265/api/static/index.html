@@ -1,0 +1,300 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RentWise Surat | PG Rent Estimator</title>
+<style>
+  :root {
+    --navy: #0f1f3d; --navy-2: #172a4d; --blue: #2457d6; --blue-dark: #1a44ad;
+    --text: #1f2937; --muted: #6b7280; --line: #e2e6ec; --bg: #f5f7fa; --white: #fff;
+    --green: #14633a; --green-bg: #eaf6ef; --red: #8f1d1d; --red-bg: #fbecec; --amber: #7a4b06; --amber-bg: #fdf4e3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* Header */
+  .topbar { background: var(--white); border-bottom: 1px solid var(--line); }
+  .topbar .inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--navy); letter-spacing: .01em; }
+  .mark { width: 30px; height: 30px; border-radius: 6px; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: .85rem; font-weight: 700; }
+  .topbar nav a { margin-left: 28px; color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 500; }
+  .topbar nav a:hover { color: var(--blue); }
+
+  /* Hero */
+  .hero { background: var(--navy); color: #fff; }
+  .hero .inner { max-width: 1120px; margin: 0 auto; padding: 56px 24px 96px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: #9db4e8; font-weight: 600; margin-bottom: 14px; }
+  .hero h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.2; max-width: 640px; }
+  .hero p { margin: 0; max-width: 580px; color: #c8d3ea; font-size: 1.02rem; }
+
+  /* Layout */
+  main { max-width: 1120px; margin: -64px auto 48px; padding: 0 24px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } .topbar nav { display: none; } }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 28px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06); }
+  .card h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--navy); }
+  .sub { margin: 0 0 20px; color: var(--muted); font-size: .9rem; }
+  .section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; margin: 26px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .section-title:first-of-type { margin-top: 6px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { margin-top: 16px; }
+  .field > label, .field > .lbl { display: block; font-size: .83rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input[type=number], input[type=date] { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #cfd6df; border-radius: 6px; font-size: .95rem; background: #fff; color: var(--text); font-family: inherit; }
+  input[type=number]:focus, input[type=date]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(36,87,214,.15); }
+
+  /* Segmented controls */
+  .seg { display: flex; border: 1px solid #cfd6df; border-radius: 6px; overflow: hidden; background: #fff; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { flex: 1; text-align: center; padding: 10px 8px; font-size: .88rem; font-weight: 500; color: var(--muted); cursor: pointer; border-right: 1px solid #cfd6df; margin: 0; transition: background .15s, color .15s; }
+  .seg label:last-of-type { border-right: 0; }
+  .seg label:hover { background: #f1f4f9; }
+  .seg input:checked + label { background: var(--navy); color: #fff; }
+  .seg input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+  .range-row { display: flex; align-items: center; gap: 14px; }
+  input[type=range] { flex: 1; accent-color: var(--blue); }
+  .range-val { min-width: 84px; text-align: right; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+  button.cta { margin-top: 28px; width: 100%; height: 46px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-size: .98rem; font-weight: 600; cursor: pointer; letter-spacing: .01em; transition: background .15s; }
+  button.cta:hover { background: var(--blue-dark); }
+  button.cta:disabled { background: #8fa6dd; cursor: wait; }
+
+  /* Result */
+  .result { position: sticky; top: 20px; }
+  .result h2 { margin-bottom: 14px; }
+  .empty { color: var(--muted); font-size: .92rem; padding: 18px; border: 1px dashed #cfd6df; border-radius: 8px; text-align: center; }
+  #resultBox { display: none; }
+  .kpi-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+  .kpi { font-size: 2.6rem; font-weight: 700; color: var(--navy); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { color: var(--muted); font-size: .88rem; margin-bottom: 18px; }
+  .verdict { display: none; padding: 12px 14px; border-radius: 6px; font-size: .9rem; border-left: 4px solid; margin-bottom: 18px; }
+  .verdict.fair { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .verdict.high { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .verdict.low { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  .error { display: none; padding: 12px 14px; border-radius: 6px; background: var(--red-bg); color: var(--red); border-left: 4px solid var(--red); font-size: .9rem; }
+  table.sum { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  table.sum td { padding: 8px 0; border-top: 1px solid var(--line); }
+  table.sum td:first-child { color: var(--muted); }
+  table.sum td:last-child { text-align: right; font-weight: 600; color: var(--text); }
+
+  /* Info section */
+  .info { max-width: 1120px; margin: 0 auto 56px; padding: 0 24px; }
+  .info h3 { color: var(--navy); font-size: 1.05rem; margin: 0 0 16px; }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 880px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-item { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .info-item .num { font-size: .75rem; font-weight: 700; color: var(--blue); letter-spacing: .1em; }
+  .info-item h4 { margin: 6px 0 6px; color: var(--navy); font-size: 1rem; }
+  .info-item p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  footer { background: var(--navy); color: #9fb0d3; font-size: .85rem; }
+  footer .inner { max-width: 1120px; margin: 0 auto; padding: 22px 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <div class="brand"><div class="mark">RW</div>RentWise Surat</div>
+    <nav><a href="#estimator">Estimator</a><a href="#how">How it works</a><a href="/docs">API Documentation</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="inner">
+    <div class="eyebrow">Surat Student Housing Board</div>
+    <h1>Data-driven rent estimates for PG accommodation</h1>
+    <p>Estimate a fair monthly rent for any PG room in Surat and compare it against what an owner is asking, before signing an agreement.</p>
+  </div>
+</section>
+
+<main id="estimator">
+  <section class="card">
+    <h2>Room details</h2>
+    <p class="sub">Enter the characteristics of the room to generate an estimate.</p>
+    <form id="f">
+      <div class="section-title">Location and property</div>
+      <div class="grid2">
+        <div class="field"><label for="date">Listing date</label><input type="date" id="date" name="date" required></div>
+        <div class="field"><label for="dist">Distance to campus <span class="hint">(km)</span></label><input type="number" id="dist" name="distance_to_campus_km" step="0.1" min="0.1" value="2.5" required></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="area">Room area <span class="hint">(sq ft)</span></label><input type="number" id="area" name="room_area_sqft" min="1" step="1" value="200" required></div>
+        <div class="field"><label for="age">Building age <span class="hint">(years)</span></label><input type="number" id="age" name="building_age_yr" min="0" step="1" value="10" required></div>
+      </div>
+      <div class="field"><span class="lbl">Locality</span>
+        <div class="seg">
+          <input type="radio" name="locality" id="lm" value="Market Side" checked><label for="lm">Market Side</label>
+          <input type="radio" name="locality" id="le" value="Sector East"><label for="le">Sector East</label>
+          <input type="radio" name="locality" id="lw" value="Sector West"><label for="lw">Sector West</label>
+        </div>
+      </div>
+
+      <div class="section-title">Amenities</div>
+      <div class="field"><span class="lbl">Students sharing the room</span>
+        <div class="seg">
+          <input type="radio" name="sharing" id="s1" value="1"><label for="s1">1</label>
+          <input type="radio" name="sharing" id="s2" value="2" checked><label for="s2">2</label>
+          <input type="radio" name="sharing" id="s3" value="3"><label for="s3">3</label>
+          <input type="radio" name="sharing" id="s4" value="4"><label for="s4">4</label>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Meals included per day</span>
+        <div class="seg">
+          <input type="radio" name="meals_per_day" id="m0" value="0"><label for="m0">None</label>
+          <input type="radio" name="meals_per_day" id="m1" value="1"><label for="m1">1</label>
+          <input type="radio" name="meals_per_day" id="m2" value="2" checked><label for="m2">2</label>
+          <input type="radio" name="meals_per_day" id="m3" value="3"><label for="m3">3</label>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Furnishing</span>
+        <div class="seg">
+          <input type="radio" name="furnishing" id="fu" value="unfurnished"><label for="fu">Unfurnished</label>
+          <input type="radio" name="furnishing" id="fs" value="semi" checked><label for="fs">Semi-furnished</label>
+          <input type="radio" name="furnishing" id="ff" value="full"><label for="ff">Fully furnished</label>
+        </div>
+      </div>
+      <div class="field"><label for="wifi">Wi-Fi speed</label>
+        <div class="range-row">
+          <input type="range" id="wifi" name="wifi_mbps" min="0" max="550" step="5" value="150">
+          <span class="range-val" id="wifiVal">150 Mbps</span>
+        </div>
+      </div>
+
+      <div class="section-title">Comparison (optional)</div>
+      <div class="field"><label for="quoted">Rent quoted by the owner <span class="hint">(Rs per month)</span></label>
+        <input type="number" id="quoted" min="0" step="100" placeholder="e.g. 9000">
+      </div>
+
+      <button class="cta" id="btn" type="submit">Calculate estimate</button>
+    </form>
+  </section>
+
+  <aside class="card result">
+    <h2>Estimate</h2>
+    <div id="placeholder" class="empty">No estimate yet. Complete the form and select "Calculate estimate".</div>
+    <div id="resultBox">
+      <div class="kpi-label">Estimated fair monthly rent</div>
+      <div class="kpi" id="price">Rs 0</div>
+      <div class="kpi-sub">per month, per room</div>
+      <div class="verdict" id="verdict"></div>
+      <table class="sum" id="summary"></table>
+    </div>
+    <div class="error" id="error"></div>
+  </aside>
+</main>
+
+<section class="info" id="how">
+  <h3>How it works</h3>
+  <div class="info-grid">
+    <div class="info-item"><div class="num">01</div><h4>Enter room details</h4><p>Provide location, size, amenities and building age for the room you are considering.</p></div>
+    <div class="info-item"><div class="num">02</div><h4>Model prediction</h4><p>A trained regression model, served through a validated API, returns an estimate in rupees per month.</p></div>
+    <div class="info-item"><div class="num">03</div><h4>Compare with the quote</h4><p>Optionally enter the owner's asking rent to see how far it is from the estimate.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner"><span>&copy; 2026 RentWise Surat</span><span>MP265 MLOps Mini Project</span></div>
+</footer>
+
+<script>
+  const form = document.getElementById("f");
+  const btn = document.getElementById("btn");
+  const box = document.getElementById("resultBox");
+  const ph = document.getElementById("placeholder");
+  const err = document.getElementById("error");
+  const verdict = document.getElementById("verdict");
+  const priceEl = document.getElementById("price");
+  const wifi = document.getElementById("wifi");
+
+  form.elements.date.value = new Date().toISOString().slice(0, 10);
+  wifi.addEventListener("input", () => { document.getElementById("wifiVal").textContent = wifi.value + " Mbps"; });
+
+  const inr = n => "Rs " + Math.round(n).toLocaleString("en-IN");
+
+  function countUp(target) {
+    const start = performance.now(), dur = 500;
+    function tick(now) {
+      const t = Math.min((now - start) / dur, 1);
+      priceEl.textContent = inr(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = Object.fromEntries(new FormData(form));
+    const body = {
+      date: r.date,
+      distance_to_campus_km: parseFloat(r.distance_to_campus_km),
+      room_area_sqft: parseFloat(r.room_area_sqft),
+      sharing: parseInt(r.sharing, 10),
+      meals_per_day: parseInt(r.meals_per_day, 10),
+      building_age_yr: parseFloat(r.building_age_yr),
+      wifi_mbps: parseInt(r.wifi_mbps, 10),
+      furnishing: r.furnishing,
+      locality: r.locality,
+    };
+    const quoted = parseFloat(document.getElementById("quoted").value);
+
+    btn.disabled = true; btn.textContent = "Calculating...";
+    err.style.display = "none";
+    try {
+      const res = await fetch("/predict", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        ph.style.display = "none"; box.style.display = "none";
+        err.style.display = "block";
+        err.textContent = Array.isArray(data.detail)
+          ? "Please correct the following: " + data.detail.map(d => d.loc.slice(-1)[0] + " (" + d.msg + ")").join("; ")
+          : (data.detail || "The request could not be completed.");
+        return;
+      }
+      const p = data.predicted_rent_rs;
+      ph.style.display = "none"; box.style.display = "block";
+      countUp(p);
+
+      verdict.style.display = "none";
+      if (!isNaN(quoted) && quoted > 0) {
+        const diff = (quoted - p) / p * 100;
+        verdict.style.display = "block";
+        if (diff > 10) {
+          verdict.className = "verdict high";
+          verdict.textContent = "The quoted rent of " + inr(quoted) + " is approximately " + Math.round(diff) + "% above the estimate. Consider negotiating.";
+        } else if (diff < -10) {
+          verdict.className = "verdict low";
+          verdict.textContent = "The quoted rent of " + inr(quoted) + " is approximately " + Math.round(-diff) + "% below the estimate. Verify the room's condition and inclusions.";
+        } else {
+          verdict.className = "verdict fair";
+          verdict.textContent = "The quoted rent of " + inr(quoted) + " is within 10% of the estimate and appears fair.";
+        }
+      }
+
+      const rows = [
+        ["Locality", body.locality],
+        ["Furnishing", body.furnishing],
+        ["Room area", body.room_area_sqft + " sq ft"],
+        ["Sharing", body.sharing + " student(s)"],
+        ["Meals per day", body.meals_per_day],
+        ["Distance to campus", body.distance_to_campus_km + " km"],
+        ["Wi-Fi", body.wifi_mbps + " Mbps"],
+        ["Building age", body.building_age_yr + " years"],
+      ];
+      document.getElementById("summary").innerHTML =
+        rows.map(x => "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td></tr>").join("");
+    } catch (x) {
+      ph.style.display = "none"; box.style.display = "none";
+      err.style.display = "block"; err.textContent = "Unable to reach the prediction service: " + x;
+    } finally {
+      btn.disabled = false; btn.textContent = "Calculate estimate";
+    }
+  });
+</script>
+</body>
+</html>

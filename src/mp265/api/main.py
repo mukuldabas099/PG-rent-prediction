@@ -10,6 +10,7 @@ import mlflow
 import mlflow.pyfunc
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 
@@ -39,6 +40,8 @@ ROOT = Path(__file__).resolve().parents[3]
 TRACKING_URI = f"sqlite:///{ROOT / 'mlflow.db'}"
 MODEL_URI = "models:/MP265_PG_Rent_Model@champion"
 FALLBACK_MODEL_PATH = ROOT / "models" / "model.joblib"
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 app = FastAPI(
@@ -94,6 +97,10 @@ def load_model():
         else:
             logger.error("model_load_failed", extra={"extra_fields": {"error": str(exc)}})
 
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
 
 @app.get("/health")
 def health_check():
